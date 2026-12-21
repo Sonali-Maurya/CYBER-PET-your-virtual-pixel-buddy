@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b1a">
+  <title>CYBER-PET: Your Virtual Pixel Buddy</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #090b1a;
+      --panel: #11152b;
+      --panel-hi: #171d37;
+      --line: #303957;
+      --muted: #9aa8c9;
+      --white: #f3f5ff;
+      --cyan: #45f6f0;
+      --pink: #ff54c8;
+      --purple: #aa7cff;
+      --yellow: #ffe66d;
+      --green: #84ff9f;
+      --font: "Trebuchet MS", "Segoe UI", sans-serif;
+      --pixel: "Courier New", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 28px 16px 40px;
+      overflow-x: hidden;
+      color: var(--white);
+      font-family: var(--font);
+      background:
+        radial-gradient(ellipse at 50% 0%, #25204c 0, transparent 48%),
+        radial-gradient(ellipse at 100% 80%, #102c3b 0, transparent 42%),
+        var(--ink);
+    }
+
+    body::before {
+      position: fixed;
+      z-index: -1;
+      inset: 0;
+      content: "";
+      pointer-events: none;
+      opacity: .16;
+      background-image: linear-gradient(#64709522 1px, transparent 1px), linear-gradient(90deg, #64709522 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: linear-gradient(to bottom, black, transparent 80%);
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--yellow);
+      outline-offset: 3px;
+    }
+
+    .shell { width: min(100%, 760px); margin: 0 auto; }
+    .topline {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 auto 18px;
+      color: var(--muted);
+      font: 700 11px var(--pixel);
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .online { display: inline-flex; align-items: center; gap: 8px; }
+    .online::before {
+      width: 8px; height: 8px; border-radius: 50%; content: "";
+      background: var(--green); box-shadow: 0 0 12px var(--green);
+      animation: blink 1.5s steps(2, start) infinite;
+    }
+
+    .device {
+      position: relative;
+      padding: clamp(18px, 5vw, 36px);
+      border: 1px solid #536080;
+      border-radius: 28px;
+      background: linear-gradient(145deg, #202642, #111528 58%, #171a31);
+      box-shadow: 0 0 0 5px #090b1a, 0 0 0 7px #373b59, 0 22px 65px #0009, 0 0 48px #a858ff19;
+    }
+    .device::before, .device::after {
+      position: absolute; top: 50%; width: 7px; height: 7px; content: "";
+      border-radius: 50%; background: #59617e; box-shadow: inset 1px 1px 2px #121629;
+    }
+    .device::before { left: 10px; }
+    .device::after { right: 10px; }
+
+    header { text-align: center; margin-bottom: 22px; }
+    h1 {
+      margin: 0;
+      color: var(--cyan);
+      font: 900 clamp(22px, 5vw, 36px)/1.1 var(--pixel);
+      letter-spacing: -.08em;
+      text-shadow: 0 0 8px #45f6f080, 0 0 28px #45f6f04d;
+    }
+    .subtitle {
+      margin: 9px 0 0;
+      color: #b6bfd9;
+      font: 11px var(--pixel);
+      letter-spacing: .14em;
+    }
+
+    .screen {
+      overflow: hidden;
+      padding: 18px;
+      border: 2px solid #394866;
+      border-radius: 16px;
+      background: #080f1b;
+      box-shadow: inset 0 0 28px #000b, 0 0 18px #45f6f014;
+    }
+    .screen-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #29334b;
+      color: var(--muted);
+      font: 700 10px var(--pixel);
+      letter-spacing: .08em;
+    }
+    .screen-top strong { color: var(--yellow); font-weight: 700; }
+
+    .pet-stage {
+      position: relative;
+      display: grid;
+      min-height: 270px;
+      place-items: center;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse at 50% 76%, #31c9d51c, transparent 47%),
+        linear-gradient(transparent 94%, #45f6f02b 95%, transparent 96%);
+      background-size: auto, 100% 18px;
+    }
+    .pet-stage::after {
+      position: absolute; z-index: -1; right: 0; bottom: 18px; left: 0; height: 1px;
+      content: ""; background: linear-gradient(90deg, transparent, #45f6f077, transparent);
+      box-shadow: 0 0 16px #45f6f055;
+    }
+    .pet-name {
+      position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+      color: var(--cyan); font: 700 11px var(--pixel); letter-spacing: .16em;
+      text-shadow: 0 0 9px #45f6f080;
+    }
+    .speech {
+      position: absolute; top: 42px; right: 4%; z-index: 3;
+      max-width: 175px; padding: 9px 12px;
+      border: 1px solid #83e9e9; border-radius: 12px 12px 2px 12px;
+      color: #e6ffff; background: #112633eF;
+      font: 11px/1.35 var(--pixel);
+      box-shadow: 0 0 13px #45f6f02b;
+      animation: bubble-in .25s ease-out;
+    }
+    .dragon {
+      width: min(55vw, 232px);
+      max-height: 230px;
+      overflow: visible;
+      image-rendering: pixelated;
+      filter: drop-shadow(0 0 13px #45f6f055);
+      animation: bob 2.4s ease-in-out infinite;
+    }
+    .dragon .wing { transform-box: fill-box; transform-origin: 50% 85%; }
+    .dragon.dancing .wing.left { animation: flap .22s ease-in-out infinite alternate; }
+    .dragon.dancing .wing.right { animation: flap .22s ease-in-out infinite alternate-reverse; }
+    .dragon.flipping { animation: flip .8s cubic-bezier(.3,.8,.4,1); }
+    .dragon.sleeping { animation: sleep-bob 3s ease-in-out infinite; }
+    .dragon.sleeping .eye { opacity: 0; }
+    .dragon.sleeping .sleep-eye { opacity: 1; }
+    .hat { transition: opacity .2s ease; }
+    .hat.off { opacity: 0; }
+    .heart {
+      position: absolute; z-index: 2; bottom: 30px; left: 50%;
+      color: var(--pink); font-size: 18px; pointer-events: none;
+      text-shadow: 0 0 12px var(--pink);
+      animation: float-heart 1.8s ease-out forwards;
+    }
+    .heart:nth-child(2n) { color: var(--cyan); text-shadow: 0 0 12px var(--cyan); }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px 18px;
+      padding: 17px 2px 2px;
+    }
+    .stat-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+    .stat-label, .stat-value { font: 700 10px var(--pixel); letter-spacing: .05em; }
+    .stat-label { color: #c3cbe1; }
+    .stat-value { color: var(--muted); }
+    .track {
+      height: 9px; overflow: hidden;
+      border: 1px solid #3c4761; border-radius: 2px;
+      background: #0c1220;
+    }
+    .fill { height: 100%; width: 75%; transition: width .75s cubic-bezier(.2,.8,.2,1); }
+    .fill.hunger { background: linear-gradient(90deg, #ff6a7c, #ffb868); box-shadow: 0 0 9px #ff8d8d; }
+    .fill.happiness { background: linear-gradient(90deg, #a86cff, #ff69d2); box-shadow: 0 0 9px #d779ff; }
+    .fill.energy { background: linear-gradient(90deg, #42c8fa, #59fff0); box-shadow: 0 0 9px #45f6f0; }
+    .fill.affection { background: linear-gradient(90deg, #ff63aa, #ffb5d5); box-shadow: 0 0 9px #ff54c8; }
+
+    .ticker {
+      display: flex; align-items: center; gap: 10px;
+      margin-top: 16px; padding: 10px 12px;
+      border: 1px solid #2e3851; border-radius: 8px;
+      color: #b9c8dc; background: #0a1020;
+      font: 10px var(--pixel);
+    }
+    .ticker-label { flex: 0 0 auto; color: var(--yellow); }
+    .ticker-text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .ticker-text.updated { animation: ticker-in .35s ease-out; }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .action {
+      display: flex; min-height: 77px; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+      padding: 9px 5px;
+      border: 1px solid #414a69; border-radius: 10px;
+      background: linear-gradient(180deg, #1a203a, #11162a);
+      cursor: pointer;
+      transition: border-color .16s, transform .16s, background .16s, box-shadow .16s;
+    }
+    .action:hover { transform: translateY(-2px); border-color: var(--cyan); background: #1b2940; box-shadow: 0 4px 18px #45f6f018; }
+    .action:active { transform: translateY(1px) scale(.98); }
+    .action:disabled { opacity: .55; cursor: wait; transform: none; }
+    .action .icon { font-size: 22px; line-height: 1; filter: drop-shadow(0 0 5px #ffffff38); }
+    .action .label { color: #e0e5f5; font: 700 9px/1.25 var(--pixel); text-align: center; }
+
+    .footer {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      margin-top: 17px; color: #7e8ba9; font: 9px var(--pixel); letter-spacing: .04em;
+    }
+    .link-button {
+      padding: 5px 0; border: 0; color: var(--cyan); background: transparent;
+      font: 700 9px var(--pixel); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+    }
+    .link-button:hover { color: var(--white); }
+
+    .modal-backdrop {
+      position: fixed; z-index: 10; inset: 0;
+      display: grid; place-items: center; padding: 18px;
+      background: #050713d9; backdrop-filter: blur(7px);
+    }
+    .modal-backdrop[hidden] { display: none; }
+    .modal {
+      width: min(100%, 420px); padding: 25px;
+      border: 1px solid #546180; border-radius: 16px;
+      background: linear-gradient(145deg, #1b203a, #101426);
+      box-shadow: 0 0 0 4px #0a0d1a, 0 0 45px #45f6f027;
+      animation: modal-in .22s ease-out;
+    }
+    .modal h2 { margin: 0 0 8px; color: var(--cyan); font: 700 19px var(--pixel); }
+    .modal p { color: #b0bad2; font-size: 13px; line-height: 1.55; }
+    .modal label { display: block; margin: 18px 0 7px; color: var(--yellow); font: 700 10px var(--pixel); }
+    .modal input {
+      width: 100%; padding: 12px;
+      border: 1px solid #485472; border-radius: 7px;
+      color: var(--white); background: #090e1b; font: 14px var(--pixel);
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+    .modal-button {
+      padding: 10px 14px; border: 1px solid #4b587a; border-radius: 7px;
+      color: #dce5f6; background: #202742; font: 700 10px var(--pixel); cursor: pointer;
+    }
+    .modal-button.primary { border-color: #45c9c7; color: #06171b; background: var(--cyan); }
+    .modal-button:hover { filter: brightness(1.13); }
+    .scores { width: 100%; margin-top: 18px; border-collapse: collapse; font: 11px var(--pixel); }
+    .scores th, .scores td { padding: 10px 6px; border-bottom: 1px solid #303a54; text-align: left; }
+    .scores th { color: var(--yellow); font-size: 9px; }
+    .scores td { color: #d7dff1; }
+    .scores td:last-child, .scores th:last-child { text-align: right; }
+    .empty-score { padding: 18px 0; color: var(--muted); text-align: center; font: 11px var(--pixel); }
+
+    @keyframes blink { to { opacity: .35; } }
+    @keyframes bob { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-5px); } }
+    @keyframes sleep-bob { 0%, 100% { transform: translateY(4px) scaleY(.97); } 50% { transform: translateY(7px) scaleY(.95); } }
+    @keyframes flap { to { transform: rotate(12deg) scaleY(.85); } }
+    @keyframes flip { 0% { transform: rotate(0) translateY(0); } 45% { transform: rotate(190deg) translateY(-65px); } 100% { transform: rotate(360deg) translateY(0); } }
+    @keyframes float-heart { from { opacity: 1; transform: translate(-50%, 0) scale(.6); } to { opacity: 0; transform: translate(calc(-50% + var(--drift, 25px)), -150px) scale(1.3); } }
+    @keyframes bubble-in { from { opacity: 0; transform: translateY(5px) scale(.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes ticker-in { from { opacity: .2; transform: translateX(6px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes modal-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+    @media (max-width: 500px) {
+      body { padding: 18px 13px 28px; }
+      .device { padding: 18px 14px; border-radius: 23px; }
+      .screen { padding: 13px; }
+      .pet-stage { min-height: 240px; }
+      .speech { right: 0; max-width: 135px; font-size: 9px; }
+      .controls { gap: 7px; }
+      .action { min-height: 73px; }
+      .action .label { font-size: 8px; }
+      .stats { gap: 11px 12px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="topline">
+      <span class="online">PIXEL LINK ACTIVE</span>
+      <span id="clock">00:00:00</span>
+    </div>
+
+    <section class="device" aria-label="Virtual pet game">
+      <header>
+        <h1>CYBER-PET</h1>
+        <p class="subtitle">YOUR VIRTUAL PIXEL BUDDY</p>
+      </header>
+
+      <section class="screen" aria-label="Pet status screen">
+        <div class="screen-top">
+          <span>UNIT <strong id="unit-id">#0001</strong></span>
+          <span>LVL <strong id="level">01</strong> &nbsp;·&nbsp; XP <strong id="xp">000</strong></span>
+          <span id="mood">MOOD: CURIOUS</span>
+        </div>
+
+        <div class="pet-stage" id="pet-stage">
+          <div class="pet-name" id="pet-name">NEW BUDDY</div>
+          <div class="speech" id="speech" aria-live="polite">A new world! Is it snack time?</div>
+          <svg class="dragon" id="dragon" viewBox="0 0 180 170" role="img" aria-label="Pixel-art dragon pet">
+            <g shape-rendering="crispEdges">
+              <ellipse cx="92" cy="151" rx="45" ry="7" fill="#45f6f022"/>
+              <g class="wing left">
+                <path d="M56 87H33V70H20V49H34V60H45V72H56Z" fill="#267f9a"/>
+                <path d="M34 70V61H45V75H56V87H42V79H33V70Z" fill="#45f6f0"/>
+              </g>
+              <g class="wing right">
+                <path d="M119 88h23V71h14V50h-14v11h-11v13h-12z" fill="#267f9a"/>
+                <path d="M141 71v-9h-11v14h-12v12h14v-8h9z" fill="#45f6f0"/>
+              </g>
+              <path d="M61 110h-9v18h9v8h14v-8h9v-18z" fill="#45f6f0"/>
+              <path d="M108 110h9v18h-9v8H94v-8h-9v-18z" fill="#45f6f0"/>
+              <path d="M66 70h48v10h10v38h-9v10H64v-10h-9V80h11z" fill="#43d9db"/>
+              <path d="M66 70h48v9h10v15h-9v8h-8v-8h-9v-9H82v9h-9v8h-9v-8h-9V79h11z" fill="#55efdc"/>
+              <path d="M71 101h38v20H71z" fill="#b9f4d0"/>
+              <path d="M66 111h7v8h-7zM104 111h7v8h-7z" fill="#f3f5ff"/>
+              <path d="M74 98h8v8h-8zM99 98h8v8h-8z" fill="#15162e"/>
+              <path class="eye" d="M76 99h4v4h-4zM101 99h4v4h-4z" fill="#fff"/>
+              <path class="sleep-eye" d="M73 101h10v3H73zM98 101h10v3H98z" fill="#17666e" opacity="0"/>
+              <path d="M86 113h8v3h-8z" fill="#ed78a5"/>
+              <path d="M61 82h-9v10h9zM114 82h9v10h-9z" fill="#2589a0"/>
+              <path d="M72 68V57h8v13zM101 68V57h8v13z" fill="#ffe66d"/>
+              <path d="M75 59V51h4v8zM104 59v-8h4v8z" fill="#fff2a1"/>
+              <path d="M120 115h13v6h-8v6h-10v-8h5z" fill="#43d9db"/>
+              <path class="hat off" id="hat" d="M72 67V58h6v-8h25v8h8v9z" fill="#ff54c8"/>
+              <path class="hat off" id="hat-alt" d="M71 67V58h9v-8h16v8h9v9z" fill="#aa7cff"/>
+              <path d="M77 53h21v3H77z" fill="#ffc8ec"/>
+            </g>
+          </svg>
+        </div>
+
+        <div class="stats" aria-label="Pet stats">
+          <div class="stat">
+            <div class="stat-head"><span class="stat-label">🍕 HUNGER</span><span class="stat-value" id="hunger-value">72%</span></div>
+            <div class="track" role="progressbar" aria-label="Hunger" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72"><div class="fill hunger" id="hunger-bar"></div></div>
+          </div>
+          <div class="stat">
+            <div class="stat-head"><span class="stat-label">✨ HAPPINESS</span><span class="stat-value" id="happiness-value">68%</span></div>
+            <div class="track" role="progressbar" aria-label="Happiness" aria-valuemin="0" aria-valuemax="100" aria-valuenow="68"><div class="fill happiness" id="happiness-bar"></div></div>
+          </div>
+          <div class="stat">
+            <div class="stat-head"><span class="stat-label">⚡ ENERGY</span><span class="stat-value" id="energy-value">82%</span></div>
+            <div class="track" role="progressbar" aria-label="Energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="82"><div class="fill energy" id="energy-bar"></div></div>
+          </div>
+          <div class="stat">
+            <div class="stat-head"><span class="stat-label">💗 AFFECTION</span><span class="stat-value" id="affection-value">55%</span></div>
+            <div class="track" role="progressbar" aria-label="Affection" aria-valuemin="0" aria-valuemax="100" aria-valuenow="55"><div class="fill affection" id="affection-bar"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="ticker" aria-live="polite">
+        <span class="ticker-label">▶ LIVE LOG</span>
+        <span class="ticker-text" id="ticker">Your pixel buddy is ready to meet you!</span>
+      </div>
+
+      <div class="controls" aria-label="Pet actions">
+        <button class="action" data-action="feed"><span class="icon" aria-hidden="true">🍕</span><span class="label">FEED PIZZA</span></button>
+        <button class="action" data-action="fetch"><span class="icon" aria-hidden="true">🎾</span><span class="label">PLAY FETCH</span></button>
+        <button class="action" data-action="nap"><span class="icon" aria-hidden="true">🌙</span><span class="label">NAP TIME</span></button>
+        <button class="action" data-action="bathe"><span class="icon" aria-hidden="true">🛁</span><span class="label">BATHE BUDDY</span></button>
+        <button class="action" data-action="dress"><span class="icon" aria-hidden="true">🎩</span><span class="label">DRESS UP</span></button>
+        <button class="action" data-action="flip"><span class="icon" aria-hidden="true">🤸</span><span class="label">DO A BACKFLIP</span></button>
+        <button class="action" data-action="music"><span class="icon" aria-hidden="true">🎵</span><span class="label">PLAY MUSIC</span></button>
+        <button class="action" data-action="treat"><span class="icon" aria-hidden="true">🍬</span><span class="label">GIVE TREAT</span></button>
+      </div>
+
+      <div class="footer">
+        <span id="score-label">BOND SCORE: 0000</span>
+        <span>
+          <button class="link-button" id="rename-button" type="button">ADOPT / RENAME</button>
+          &nbsp;·&nbsp;
+          <button class="link-button" id="scores-button" type="button">HIGH SCORES</button>
+        </span>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="adopt-modal" role="presentation" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="adopt-title">
+      <h2 id="adopt-title">A BUDDY AWAITS!</h2>
+      <p>Your very own pixel dragon is ready to hatch. Give your new friend a name and start your adventure together.</p>
+      <form id="adopt-form">
+        <label for="name-input">YOUR BUDDY'S NAME</label>
+        <input id="name-input" name="petName" maxlength="16" autocomplete="off" placeholder="e.g. Sparky" required>
+        <div class="modal-actions"><button class="modal-button primary" type="submit">ADOPT BUDDY ♥</button></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="scores-modal" role="presentation" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="scores-title">
+      <h2 id="scores-title">HALL OF PIXEL FAME</h2>
+      <p>Your best bonding sessions, saved on this device.</p>
+      <div id="score-list"></div>
+      <div class="modal-actions"><button class="modal-button" id="close-scores" type="button">BACK TO BUDDY</button></div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const $ = (selector) => document.querySelector(selector);
+      const stats = { hunger: 72, happiness: 68, energy: 82, affection: 55 };
+      const statLabels = Object.keys(stats);
+      const pet = { name: "", score: 0, xp: 0, outfit: 0, busy: false };
+      const lines = {
+        feed: ["Mmm, pixel pepperoni!", "Best. Pizza. Ever.", "Nom nom nom!"],
+        fetch: ["Catch me if you can!", "That was a great throw!", "Again, again!"],
+        nap: ["Zzz... recharge mode.", "Dreaming of pixel clouds.", "Wake me for snacks!"],
+        bathe: ["Sparkly fresh!", "I smell like a new cartridge.", "Bubble beard!"],
+        dress: ["How's my new look?", "Fashion level: legendary!", "Looking pixel-perfect!"],
+        flip: ["Did you see that?!", "Nailed the landing!", "One more for the crowd!"],
+        music: ["♪ Beep bop boop! ♪", "Dance mode: ON!", "My favorite 8-bit jam!"],
+        treat: ["A treat just for me?", "Sweet, sweet pixels!", "You're the best!"]
+      };
+      const actions = {
+        feed: { change: { hunger: 20, happiness: 4, affection: 2 }, log: "Pizza time! Hunger satisfied." },
+        fetch: { change: { hunger: -8, happiness: 17, energy: -13, affection: 5 }, log: "A game of fetch got the zoomies going!" },
+        nap: { change: { energy: 27, happiness: 2 }, log: "Your buddy took a cozy power nap." },
+        bathe: { change: { happiness: 10, affection: 4 }, log: "Fresh, fluffy, and feeling fabulous!" },
+        dress: { change: { happiness: 6, affection: 3 }, log: "New hat unlocked. Maximum style!" },
+        flip: { change: { hunger: -6, happiness: 13, energy: -15, affection: 3 }, log: "A spectacular pixel-perfect backflip!" },
+        music: { change: { happiness: 14, energy: -5, affection: 4 }, log: "A tiny chiptune concert just for you!" },
+        treat: { change: { hunger: 10, happiness: 9, affection: 8 }, log: "A little treat, a lot of love." }
+      };
+
+      function clamp(value) { return Math.max(0, Math.min(100, value)); }
+      function setStat(stat, value) {
+        stats[stat] = clamp(value);
+        const amount = Math.round(stats[stat]);
+        $(`#${stat}-bar`).style.width = `${amount}%`;
+        $(`#${stat}-value`).textContent = `${amount}%`;
+        $(`#${stat}-bar`).parentElement.setAttribute("aria-valuenow", amount);
+      }
+
+      function updateMood() {
+        const average = statLabels.reduce((sum, key) => sum + stats[key], 0) / statLabels.length;
+        const mood = average > 80 ? "OVERJOYED" : average > 60 ? "CURIOUS" : average > 40 ? "OKAY" : average > 20 ? "BLUE" : "NEEDS YOU";
+        $("#mood").textContent = `MOOD: ${mood}`;
+      }
+
+      function setTicker(message) {
+        const ticker = $("#ticker");
+        ticker.textContent = message;
+        ticker.classList.remove("updated");
+        void ticker.offsetWidth;
+        ticker.classList.add("updated");
+      }
+
+      function setSpeech(message) {
+        $("#speech").textContent = message;
+        $("#speech").style.animation = "none";
+        void $("#speech").offsetWidth;
+        $("#speech").style.animation = "";
+      }
+
+      function renderScore() {
+        $("#score-label").textContent = `BOND SCORE: ${String(pet.score).padStart(4, "0")}`;
+        $("#xp").textContent = String(pet.xp % 100).padStart(3, "0");
+        $("#level").textContent = String(1 + Math.floor(pet.xp / 100)).padStart(2, "0");
+      }
+
+      function showHearts(count = 4) {
+        const stage = $("#pet-stage");
+        for (let i = 0; i < count; i++) {
+          const heart = document.createElement("span");
+          heart.className = "heart";
+          heart.setAttribute("aria-hidden", "true");
+          heart.textContent = i % 2 ? "✦" : "♥";
+          heart.style.left = `${35 + Math.random() * 30}%`;
+          heart.style.setProperty("--drift", `${Math.round(Math.random() * 70 - 35)}px`);
+          heart.style.animationDelay = `${Math.random() * .35}s`;
+          stage.append(heart);
+          window.setTimeout(() => heart.remove(), 2300);
+        }
+      }
+
+      function playChiptune() {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) {
+          setTicker("This browser doesn't support Web Audio, but the dance party is still on!");
+          return;
+        }
+        try {
+          const context = new AudioContext();
+          const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 659.25, 523.25];
+          notes.forEach((frequency, index) => {
+            const oscillator = context.createOscillator();
+            const gain = context.createGain();
+            const start = context.currentTime + index * .14;
+            oscillator.type = "square";
+            oscillator.frequency.setValueAtTime(frequency, start);
+            gain.gain.setValueAtTime(.0001, start);
+            gain.gain.exponentialRampToValueAtTime(.055, start + .012);
+            gain.gain.exponentialRampToValueAtTime(.0001, start + .12);
+            oscillator.connect(gain);
+            gain.connect(context.destination);
+            oscillator.start(start);
+            oscillator.stop(start + .13);
+          });
+          window.setTimeout(() => context.close(), 1250);
+        } catch (error) {
+          console.error("Could not play the chiptune.", error);
+          setTicker("Audio couldn't start. Check your browser's sound settings.");
+        }
+      }
+
+      function getScores() {
+        try {
+          const saved = JSON.parse(localStorage.getItem("cyberpet-high-scores") || "[]");
+          return Array.isArray(saved) ? saved : [];
+        } catch (error) {
+          console.error("Could not read saved high scores.", error);
+          setTicker("High scores could not be loaded from this browser.");
+          return [];
+        }
+      }
+
+      function saveScore() {
+        const scores = getScores();
+        const existing = scores.find((entry) => entry.name === pet.name);
+        if (existing) existing.score = Math.max(existing.score, pet.score);
+        else scores.push({ name: pet.name, score: pet.score });
+        scores.sort((a, b) => b.score - a.score);
+        try {
+          localStorage.setItem("cyberpet-high-scores", JSON.stringify(scores.slice(0, 5)));
+        } catch (error) {
+          console.error("Could not save high scores.", error);
+          setTicker("Your score is safe for now, but this browser couldn't save it.");
+        }
+      }
+
+      function renderScores() {
+        const scores = getScores();
+        const list = $("#score-list");
+        if (!scores.length) {
+          list.innerHTML = '<div class="empty-score">No scores yet — go make some memories!</div>';
+          return;
+        }
+        const table = document.createElement("table");
+        table.className = "scores";
+        table.innerHTML = "<thead><tr><th>RANK</th><th>BUDDY</th><th>SCORE</th></tr></thead>";
+        const body = document.createElement("tbody");
+        scores.forEach((entry, index) => {
+          const row = document.createElement("tr");
+          const rank = document.createElement("td");
+          const name = document.createElement("td");
+          const score = document.createElement("td");
+          rank.textContent = `#${index + 1}`;
+          name.textContent = String(entry.name || "Buddy");
+          score.textContent = String(Number(entry.score) || 0).padStart(4, "0");
+          row.append(rank, name, score);
+          body.append(row);
+        });
+        table.append(body);
+        list.replaceChildren(table);
+      }
+
+      function showModal(id) {
+        const modal = $(`#${id}`);
+        modal.hidden = false;
+        const focusable = modal.querySelector("input, button");
+        if (focusable) focusable.focus();
+      }
+      function hideModal(id) { $(`#${id}`).hidden = true; }
+
+      function adopt(name) {
+        const cleanName = name.trim().replace(/\s+/g, " ").slice(0, 16);
+        if (!cleanName) return;
+        if (pet.name) saveScore();
+        pet.name = cleanName;
+        $("#pet-name").textContent = cleanName.toUpperCase();
+        $("#unit-id").textContent = `#${Math.floor(1000 + Math.random() * 9000)}`;
+        setSpeech(`Hi, ${cleanName}! I'm so happy we're buddies!`);
+        setTicker(`${cleanName} joined your pixel family. Let the adventure begin!`);
+        hideModal("adopt-modal");
+      }
+
+      function performAction(actionName, button) {
+        if (pet.busy) return;
+        const action = actions[actionName];
+        if (!action) return;
+        pet.busy = true;
+        document.querySelectorAll(".action").forEach((item) => { item.disabled = true; });
+        for (const [stat, amount] of Object.entries(action.change)) setStat(stat, stats[stat] + amount);
+        pet.score += 10 + Math.round((stats.happiness + stats.affection) / 40);
+        pet.xp += 12;
+        renderScore();
+        updateMood();
+        setTicker(`${pet.name || "Your buddy"}: ${action.log}`);
+        const options = lines[actionName];
+        setSpeech(options[Math.floor(Math.random() * options.length)]);
+        showHearts(actionName === "nap" ? 2 : 4);
+
+        const dragon = $("#dragon");
+        dragon.classList.remove("sleeping", "dancing");
+        if (actionName === "dress") {
+          pet.outfit = (pet.outfit + 1) % 3;
+          $("#hat").classList.toggle("off", pet.outfit !== 1);
+          $("#hat-alt").classList.toggle("off", pet.outfit !== 2);
+          $("#hat").setAttribute("fill", pet.outfit === 1 ? "#ff54c8" : "#ffe66d");
+        }
+        if (actionName === "nap") dragon.classList.add("sleeping");
+        if (actionName === "music") {
+          dragon.classList.add("dancing");
+          playChiptune();
+        }
+        if (actionName === "flip") {
+          dragon.classList.remove("flipping");
+          void dragon.offsetWidth;
+          dragon.classList.add("flipping");
+        }
+
+        saveScore();
+        window.setTimeout(() => {
+          dragon.classList.remove("sleeping", "dancing", "flipping");
+          document.querySelectorAll(".action").forEach((item) => { item.disabled = false; });
+          pet.busy = false;
+        }, actionName === "nap" ? 2200 : actionName === "flip" ? 900 : actionName === "music" ? 1400 : 550);
+        button.blur();
+      }
+
+      document.querySelectorAll(".action").forEach((button) => {
+        button.addEventListener("click", () => performAction(button.dataset.action, button));
+      });
+
+      $("#adopt-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        adopt($("#name-input").value);
+      });
+      $("#rename-button").addEventListener("click", () => {
+        $("#name-input").value = pet.name;
+        $("#adopt-title").textContent = pet.name ? "RENAME YOUR BUDDY" : "A BUDDY AWAITS!";
+        showModal("adopt-modal");
+      });
+      $("#scores-button").addEventListener("click", () => {
+        renderScores();
+        showModal("scores-modal");
+      });
+      $("#close-scores").addEventListener("click", () => hideModal("scores-modal"));
+      document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+        backdrop.addEventListener("click", (event) => {
+          if (event.target === backdrop && backdrop.id === "scores-modal") hideModal(backdrop.id);
+        });
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && !$("#scores-modal").hidden) hideModal("scores-modal");
+      });
+
+      function tickClock() {
+        $("#clock").textContent = new Date().toLocaleTimeString([], { hour12: false });
+      }
+      tickClock();
+      window.setInterval(tickClock, 1000);
+      window.setInterval(() => {
+        for (const stat of statLabels) setStat(stat, stats[stat] - (stat === "hunger" ? 1 : stat === "energy" ? .35 : .2));
+        updateMood();
+      }, 30000);
+
+      statLabels.forEach((stat) => setStat(stat, stats[stat]));
+      updateMood();
+      renderScore();
+      window.setTimeout(() => showModal("adopt-modal"), 350);
+    })();
+  </script>
+</body>
+</html>
